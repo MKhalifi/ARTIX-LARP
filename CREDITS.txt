@@ -1,0 +1,11 @@
+﻿artix is free software under the GNU General Public License v3.0 (LICENSE.txt).
+The complete source of bin\artix.exe is in the gimzzy-artix-src folder.
+This is a modified build by GIMZZY, 2026-12-05.
+
+Frame generation through NVIDIA Streamline includes code from Darner (GPL-3.0);
+see CREDITS-FRAMEGEN.txt in the source.
+
+NVIDIA, AMD, Microsoft and SDL files in bin\ are under their own licenses, not the GPL.
+- DelusionFix (https://github.com/DelusionalWizard/DelusionFix, GPL-3.0-or-later): the range-allocator
+  lock and the v_interp_p2_f16 fix (themselves from artix's community pull requests; its authors are
+  credited in the source files' comments).

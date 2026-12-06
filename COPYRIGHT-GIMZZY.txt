@@ -1,0 +1,25 @@
+artix - GIMZZY build
+
+Modifications Copyright (C) 2026 GIMZZY.
+GIMZZY's modifications are licensed under the GNU General Public License,
+version 3 or (at your option) any later version, the same license as artix.
+
+This program is based on artix. Copyright in artix stays with its authors and
+contributors (see README.md in the source). Parts are ported from Darner
+(GPL-3.0): frame generation through NVIDIA Streamline, mouse look, mouse buttons and key prompts.
+
+Modified 2026-12-05: audio, 1440p, water and shadows fixes, Streamline frame
+generation, MFG Unlocker loading and switch, fullscreen setting, window title, keyboard layout and drive mode.
+
+Additional term under section 7(b) of the GNU General Public License, for the
+material added by GIMZZY only: copies and modified versions must preserve the
+author attribution "GIMZZY" in that material and in the notices it displays
+(the window title, the "GIMZZY build" line of the F10 menu and of the log, and
+this file). Modified versions must say that they are modified. This term does
+not apply to anyone else's work and takes away none of the license's freedoms.
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License (LICENSE).
+
+No game files are included. This project is not affiliated with or endorsed by
+the game's publisher, Microsoft, NVIDIA, AMD or Intel.

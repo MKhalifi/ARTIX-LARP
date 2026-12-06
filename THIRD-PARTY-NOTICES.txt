@@ -1,0 +1,14 @@
+﻿Third-party components (not covered by GIMZZY's copyright; each keeps its own license)
+
+In the source:
+- D3D12 Memory Allocator: crates/artix-gpu/d3d12ma/LICENSE.txt and NOTICES.txt
+- NVIDIA Image Scaling: crates/artix-gpu/src/nis/LICENSE.txt
+- Rust crates listed in Cargo.lock, under their own licenses
+
+Beside the program in packaged builds:
+- NVIDIA Streamline, DLSS and Reflex: bin/streamline/*license.txt
+- AMD FidelityFX runtime (bin/fsr): AMD's license
+- SDL3 (bin/SDL3.dll): zlib license
+- Microsoft D3D12 Agility SDK (bin/D3D12) and Visual C++ runtime: Microsoft's terms
+- MFG Unlocker by dashdogy, if added: MIT for its own code; it also holds Intel
+  XeSS data under Intel's license. Ship its LICENSE and NOTICE.md with it.

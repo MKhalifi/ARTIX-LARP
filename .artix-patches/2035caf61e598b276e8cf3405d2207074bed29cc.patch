@@ -1,0 +1,218 @@
+From 2035caf61e598b276e8cf3405d2207074bed29cc Mon Sep 17 00:00:00 2001
+From: SavageCore <talk@savagecore.uk>
+Date: Sat, 5 Dec 2026 14:54:13 +0000
+Subject: [PATCH] feat(xstore): ultimate unlock with F10 switch
+
+The owned add-ons licences (Ultimate, Vice City) read valid, gated by ask_unlock (default on). F10/file/env switch ultimate_unlock/LARP_ULTIMATE_UNLOCK, live. Starts the README What this fork adds section.
+---
+ README.md                             |  6 +++
+ crates/larp-game/src/settings.rs      | 14 +++++++
+ crates/larp-hle/src/modules/xstore.rs | 57 +++++++++++++++++++++++++--
+ crates/larp-hle/src/settings.rs       |  8 ++++
+ 4 files changed, 82 insertions(+), 3 deletions(-)
+
+diff --git a/README.md b/README.md
+index bb7ddc5..6e7c1e1 100644
+--- a/README.md
++++ b/README.md
+@@ -8,6 +8,12 @@ files the user supplies.
+ copy of the game. It is not affiliated with or endorsed by the game's
+ developer or publisher.
+ 
++# What this fork adds
++
++Everything below is also in the F10 menu (`settings.ini` file, `LARP_*` variable wins), unless noted.
++
++- **Ultimate unlock**: the owned add-ons' licences (Ultimate, Vice City) read valid (`ultimate_unlock`, `LARP_ULTIMATE_UNLOCK`, on by default; at once).
++
+ ## Credits
+ 
+ - **[VIctory](https://github.com/Marvisak/VIctory)** by Marvisak and its
+diff --git a/crates/larp-game/src/settings.rs b/crates/larp-game/src/settings.rs
+index 391216f..e6ea785 100644
+--- a/crates/larp-game/src/settings.rs
++++ b/crates/larp-game/src/settings.rs
+@@ -39,6 +39,8 @@ pub enum Target {
+     /// The upscaled picture's sharpening (`larp_gpu::sharpen`): 0 off
+     /// to 1.
+     Sharpening,
++    /// Whether the owned add-on durables' licences are valid (Ultimate).
++    UltimateUnlock,
+     /// The pictures frame generation makes to each of the title's frames
+     /// (`larp_gpu::dlssfg`): 0 none, 1 to 3.
+     FrameGeneration,
+@@ -63,6 +65,7 @@ impl Target {
+             Target::Upscaler => Some("DLSS where the card has it, else FSR"),
+             Target::UpscalerScale => Some("performance"),
+             Target::Sharpening => Some("off"),
++            Target::UltimateUnlock => Some("on"),
+             Target::Reflex => Some("on"),
+             Target::FrameGeneration => Some("off"),
+             Target::FrameGenerator => Some("DLSS where the card has it, else FSR"),
+@@ -79,6 +82,7 @@ impl Target {
+             | Target::Reflex
+             | Target::Upscaler
+             | Target::Sharpening
++            | Target::UltimateUnlock
+             | Target::FrameGeneration
+             | Target::FrameGenerator
+             | Target::TextureDetail => false,
+@@ -273,6 +277,16 @@ pub const SETTINGS: &[Setting] = &[
+         when: When::Now,
+         env: Some("LARP_SHARPENING"),
+     },
++    Setting {
++        key: "ultimate_unlock",
++        page: Page::Picture,
++        label: "Ultimate unlock",
++        about: "The owned add-ons' (Ultimate, Vice City) licences read valid. Takes effect at once.",
++        target: Target::UltimateUnlock,
++        choices: &[c("off", 0.0), c("on", 1.0)],
++        when: When::Now,
++        env: Some("LARP_ULTIMATE_UNLOCK"),
++    },
+     Setting {
+         key: "frame_generation",
+         page: Page::Picture,
+diff --git a/crates/larp-hle/src/modules/xstore.rs b/crates/larp-hle/src/modules/xstore.rs
+index dec5608..bb5165f 100644
+--- a/crates/larp-hle/src/modules/xstore.rs
++++ b/crates/larp-hle/src/modules/xstore.rs
+@@ -6,6 +6,7 @@
+ #![allow(clippy::not_unsafe_ptr_arg_deref)]
+ 
+ use std::ffi::{c_char, c_void};
++use std::sync::atomic::{AtomicBool, Ordering};
+ 
+ use super::xasync::{self, AsyncBlock, E_ILLEGAL_METHOD_CALL};
+ use super::xgameruntime::{
+@@ -131,6 +132,16 @@ fn license_for(owned: bool, block: *mut AsyncBlock) -> HRESULT {
+         Ok(xasync::bytes(license)),
+     )
+ }
++/// Durables the local profile owns: their licences are valid, everything
++/// else stays unowned. Gated by [`ask_unlock`] (the F10/file/env switch).
++const OWNED_DURABLES: &[&str] = &["9PN4LLBR8RCH", "9PLVSSH8849X"];
++
++static UNLOCK: AtomicBool = AtomicBool::new(true);
++
++/// Sets whether the owned durables' licences are valid (default on).
++pub(crate) fn ask_unlock(on: bool) {
++    UNLOCK.store(on, Ordering::Relaxed);
++}
+ /// Only the game's own package is installed, so only its licence is valid.
+ extern "system" fn license_for_package_async(
+     _: This,
+@@ -141,18 +152,23 @@ extern "system" fn license_for_package_async(
+     let ours = text(package).is_some_and(|p| p == xpackage::identifier());
+     license_for(ours, block)
+ }
+-/// The user owns no durables: their licences are not valid.
++/// The user owns no durables except [`OWNED_DURABLES`]: their licences
++/// are valid, everything else is not.
+ extern "system" fn license_for_durables_async(
+     _: This,
+     _: Handle,
+     store_id: *const c_char,
+     block: *mut AsyncBlock,
+ ) -> HRESULT {
++    let owned = UNLOCK.load(Ordering::Relaxed)
++        && text(store_id)
++            .is_some_and(|id| OWNED_DURABLES.iter().any(|owned| owned.eq_ignore_ascii_case(&id)));
+     tracing::debug!(
+         store_id = text(store_id).unwrap_or_default(),
+-        "store: durable not owned"
++        owned,
++        "store: durable license"
+     );
+-    license_for(false, block)
++    license_for(owned, block)
+ }
+ extern "system" fn license_result(_: This, block: *mut AsyncBlock, out: *mut Handle) -> HRESULT {
+     xasync::result(block, (&raw const LICENSE_CALL).cast(), out)
+@@ -410,3 +426,38 @@ static VTABLE: Methods<76> = Methods([
+     missing::<74> as *const (),              // 0x250
+     product_page_ui_async as *const (),      // 0x258
+ ]);
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::ffi::CStr;
++
++    fn durable_is_valid(store_id: &CStr) -> bool {
++        // SAFETY: the block is a zeroed, callback-less block valid for the
++        // duration of this synchronous `finished_with` call.
++        unsafe {
++            let mut block: AsyncBlock = std::mem::zeroed();
++            let hr = license_for_durables_async(
++                std::ptr::null(),
++                std::ptr::null(),
++                store_id.as_ptr(),
++                &mut block,
++            );
++            assert_eq!(hr, S_OK);
++            let mut license: Handle = std::ptr::null();
++            let hr = license_result(std::ptr::null(), &mut block, &mut license);
++            assert_eq!(hr, S_OK);
++            is_license_valid(std::ptr::null(), license)
++        }
++    }
++
++    #[test]
++    fn the_game_is_licensed_and_the_store_is_offline() {
++        assert!(!durable_is_valid(c"9XYZ"));
++        assert!(durable_is_valid(c"9PN4LLBR8RCH"));
++        assert!(durable_is_valid(c"9PLVSSH8849X"));
++        // Case-insensitive matches own the durable too.
++        assert!(durable_is_valid(c"9pn4llbr8rch"));
++        assert!(durable_is_valid(c"9plvssh8849x"));
++    }
++}
+diff --git a/crates/larp-hle/src/settings.rs b/crates/larp-hle/src/settings.rs
+index 3930194..93df2ad 100644
+--- a/crates/larp-hle/src/settings.rs
++++ b/crates/larp-hle/src/settings.rs
+@@ -186,6 +186,8 @@ fn env(s: &Setting) -> Option<(String, f64)> {
+         },
+         // One of the title's sizes, by its text (`2560x1440`).
+         Target::OutputSize { .. } => s.choices.iter().find(|c| c.text.eq_ignore_ascii_case(text.trim())).map(|c| c.value),
++        // One of the option's own values, by its text.
++        Target::UltimateUnlock => s.choices.iter().find(|c| c.text.eq_ignore_ascii_case(text.trim())).map(|c| c.value),
+         // The levels down, 0 to 2, or one of the option's own values.
+         Target::TextureDetail => match text.trim() {
+             "0" => Some(0.0),
+@@ -219,6 +221,9 @@ fn ours(target: Target, value: Option<f64>) {
+         Target::Upscaler => larp_gpu::dlss::ask_upscaler(value.map(|v| v as u32)),
+         Target::UpscalerScale => larp_gpu::dlss::ask_scale(value.unwrap_or(0.5)),
+         Target::Sharpening => larp_gpu::sharpen::ask(value.unwrap_or(0.0)),
++        Target::UltimateUnlock => {
++            crate::modules::xstore::ask_unlock(!value.is_some_and(|v| v == 0.0))
++        }
+         Target::FrameGenerator => larp_gpu::dlssfg::ask_generator(value.map(|v| v as u32)),
+         Target::TextureDetail => larp_gpu::cardmem::ask_texture_drop(value.unwrap_or(0.0) as u32),
+         Target::Field { .. } | Target::OutputSize { .. } => {}
+@@ -233,6 +238,7 @@ fn ours_status(target: Target) -> String {
+         Target::FrameGeneration => larp_gpu::dlssfg::status(),
+         Target::Upscaler | Target::UpscalerScale => larp_gpu::dlss::status(),
+         Target::Sharpening => larp_gpu::sharpen::status(),
++        Target::UltimateUnlock => String::new(),
+         Target::FrameGenerator => larp_gpu::dlssfg::status(),
+         Target::TextureDetail => larp_gpu::cardmem::texture_drop_status(),
+         Target::Field { .. } | Target::OutputSize { .. } => String::new(),
+@@ -520,6 +526,7 @@ unsafe fn get(block: *const u8, target: Target) -> Option<f64> {
+             | Target::Sharpening
+             | Target::FrameGeneration
+             | Target::FrameGenerator
++            | Target::UltimateUnlock
+             | Target::TextureDetail => None,
+         }
+     }
+@@ -546,6 +553,7 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
+             | Target::Sharpening
+             | Target::FrameGeneration
+             | Target::FrameGenerator
++            | Target::UltimateUnlock
+             | Target::TextureDetail => {}
+         }
+     }

@@ -1,0 +1,22 @@
+Ported from gamingwithhomie/artix (https://github.com/gamingwithhomie/artix),
+GPL-3.0-or-later, main at commit 459db1396fe1703265add4bccf81753bbd016c0c
+(2026-12-06), by its author gamingwithhomie and contributors. Read as source
+only; none of its code was run. Kept with their notices, adapted to this tree:
+
+- crates/artix-hle/src/vehicle.rs: the vehicle camera auto-centre switch
+  (build 1.0.2.1 only, hash checked; reduced: no keyboard driving, no F8 key).
+  In that project itself ported from Darner (darner-hle mousehook.rs,
+  GPL-3.0, TrustNo1).
+- apps/artix/src/advisor.rs: the startup RAM-speed (XMP/EXPO) check.
+  (Its NVIDIA shader-heap check is not ported: artix_gpu::nvprofile covers it.)
+- apps/artix/src/ziplogs.rs: `artix ziplogs`, bundling play.log and settings
+  files with the Windows user name removed. Paths changed for %APPDATA%\GimzzyArtix.
+- crates/artix-gpu/src/mvfg.rs and mvfg.hlsl: MVFG, a frame generator from the
+  title's motion vectors and depth that runs on any card. As stated there, it
+  was ported by that project from a frame generator written for the PS5 version
+  of the same title. Added here as a third generator beside DLSS and FSR
+  (crates/artix-gpu/src/dlssfg.rs, menu: Frame generator = mvfg).
+
+Not taken: mods.rs, host_name.rs and the winmm.dll proxy (an arbitrary-DLL mod
+loader that hides the process name), slfg / hudless / hud_layout / nvapi /
+output_mode (too tied to that project's own frame-generation rewrite).

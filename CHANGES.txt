@@ -1,0 +1,93 @@
+GIMZZY artix 2.0.0 - CHANGES (2026-12-06)
+artix, modified. GPL-3.0-or-later (LICENSE.txt); the source for this build is
+the gimzzy-artix-src zip offered with this download. See COPYRIGHT-GIMZZY.txt,
+CREDITS.txt and THIRD-PARTY-NOTICES.txt.
+
+NOTHING BELOW HAS BEEN MEASURED FOR FPS. "Fixed" means the code is in and builds
+and its unit tests pass. What was played is said in NOT TESTED at the end.
+
+BASE
+- The CNF source (06 Dec 2026): its graphics, shader and frame generation code,
+  TV and phone audio fix, water fix, 1440p handling, and its mouse and keyboard
+  support are used as they are.
+
+F10 MENU
+- Version line at the foot (GIMZZY v2.0.0); "GIMZZY" row in the F9 panel.
+- Ray tracing: off / reduced / full. Reduced turns the game's ray-traced shadows
+  off; off turns every ray-traced switch off. (options.ini: ray_tracing)
+- Graphics: default / ultra. Ultra holds every quality setting that has an ultra
+  level at ultra and the ray-traced switches on. Costs frame rate.
+  (options.ini: graphics)
+- Driving camera: on / auto / off (default auto). Auto leaves the camera where
+  you put it for 1.5 s after you move the mouse, then centres it smoothly; off
+  never re-centres. Build 1.0.2.1 only.
+- MFG Unlocker switch (third-party mod, not included: put MFGUnlocker.dll in
+  bin\mfg). Fullscreen toggle. Resolution list now includes the sizes below.
+
+MOUSE AND KEYBOARD
+- Keyboard icons: off by default (the game's own button prompts). F10 > Keyboard icons
+  draws key caps of your bindings in their place; takes effect at the next start.
+  Not tested in play.
+- GTA V PC layout in bin\bindings.ini (KEYBOARD.txt): WASD, Shift sprint, Space
+  jump, R reload, C or Ctrl crouch, and so on. Menu clicks are off by default.
+- F2 frees the mouse pointer and cuts the mouse from the game completely.
+
+ULTRAWIDE AND OTHER SHAPES
+- 3440x1440, 5120x2160 (21:9); 5120x1440, 7680x2160 (32:9); 2560x1600, 2880x1800,
+  3840x2400 (16:10). In play.cmd's list and F10 > Resolution. The HUD and menus
+  keep their 16:9 shape, centred, with the picture blurred beside full-screen
+  menus. The 4K-height sizes need 16 GB of video memory or more.
+
+AUDIO
+- The XMA decoder keeps its buffers ahead (priority, 60 ms buffer, hold, refill),
+  aimed at crackling after long play and in rain.
+
+SHADERS AND PIPELINES
+- The first start compiles every pipeline once (about 13 minutes on an RTX 4070
+  Ti SUPER, cache about 4 GB). After that the menu is ready in about 20 seconds.
+- shader_wait = skip in options.ini plays without waiting for pipelines.
+- Refused-pipeline retry and GPU-hang guards; black-texture and culling fixes;
+  per-card pipeline cache and "artix precompile".
+
+QUALITY
+- Blocky smoke, fire and blood: the shader instruction v_interp_p2_f16 now obeys omod,
+  clamp and the high-half write (it wrote the wrong half). Also aimed at the blocks on
+  car windows. Unit tests pass; not checked in play.
+- Ray-traced sun shadows never below Medium (Low left blocky tiles).
+- Tiled-shadow shader fixes. Live exposure in F10. Off by default: CAS / luma
+  sharpen / vibrance, no-vignette, DLSS ray reconstruction.
+
+MEMORY AND STABILITY
+- Crash and freeze fix for the game's 16-bit range allocator: its slot ensure runs under
+  the allocator's own lock and its free-node check rejects a -1 link (two workers could
+  overwrite a live node: a list the game spins on for good, or a wild write). Checked
+  against the exact game build and bytes before it patches anything.
+- Persistent descriptor-table copies unused for 16 list resets are freed (a report
+  showed memory growth of about 55 MB/min falling to about 15 MB/min; not
+  re-measured on this build).
+- Frame generation: the stuck-frame watchdog restarts it less often, aimed at the
+  multi-second freezes.
+- Bounded DirectStorage disk cache; the NVIDIA driver cache no longer fills RAM.
+- Screens stay on while you play with a controller.
+- artix ziplogs (packs the logs); a short advisor warns about low RAM or page file.
+- A third frame generator (mvfg) is selectable for cards without DLSS frame
+  generation.
+
+LAUNCHER
+- fix-gpu.cmd: a launch check for a game that closes at once (-1073740791 / 0x887A0004):
+  Windows build, the files in bin\, downloaded-file marks, which graphics cards there are,
+  and (asking first) Windows' high-performance graphics preference for artix.exe and the game.
+- play.cmd asks Series X or S and the resolution; shader cache location
+  (configure.cmd / change-cache.cmd); saves, settings and logs are in
+  %APPDATA%\GimzzyArtix. NVIDIA driver setting offered as needed (nvidia-profile.cmd).
+- Ultrawide option in play.cmd: VI-Ultrawide by outcome (not included; Yes
+  downloads it from its author; experimental).
+
+NOT IN THIS BUILD
+- Any unlock of paid or owned content. The earlier 5x/6x frame generation, key-cap
+  pictures, audio_gain, audio_reverb and mouse_sensitivity.
+
+NOT TESTED
+- This build has been run at the menu only: long sessions, 4K and ultrawide in play,
+  the driving camera, the F2 mouse cut, RTX 20/30 frame generation, the audio fix
+  and the leak fix have not been checked in play. No FPS or crackle numbers.

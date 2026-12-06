@@ -1,0 +1,43 @@
+[package]
+name = "artix"
+description = "Command-line front end: inspect, census, convert, run."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+artix-core.workspace = true
+artix-pe.workspace = true
+artix-loader.workspace = true
+artix-hle.workspace = true
+artix-shader = { workspace = true, features = ["host"] }
+artix-game.workspace = true
+anyhow.workspace = true
+blake3.workspace = true
+memchr.workspace = true
+clap.workspace = true
+walkdir.workspace = true
+artix-tracy.workspace = true
+tracing.workspace = true
+
+[features]
+# Debug-level logs and the debugging switches (frame capture, stack dumps,
+# the host debug layer, scripted keys). Off in a plain release build.
+diagnostics = [
+    "artix-core/diagnostics",
+    "artix-hle/diagnostics",
+    "artix-loader/diagnostics",
+    "artix-shader/diagnostics",
+]
+# A Tracy profiler client (`artix-tracy`): zones, frame marks, plots and
+# thread names for `tracy-profiler` or `tracy-capture` to read. Off in the
+# release and diag builds.
+tracy = ["artix-tracy/tracy"]
+# NVIDIA's Aftermath on Windows (`artix-gpu` `aftermath.rs`, `ARTIX_AFTERMATH`): built only
+# when asked for (`--features aftermath`).
+aftermath = ["artix-hle/aftermath"]
+
+[lints]
+workspace = true

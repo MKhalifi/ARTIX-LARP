@@ -434,7 +434,7 @@ fn kind(index: usize) -> u32 {
 impl Device {
     fn new(index: usize) -> Device {
         let mut id = [0; 32];
-        id[..4].copy_from_slice(b"artix");
+        id[..b"artix".len()].copy_from_slice(b"artix");
         id[31] = index as u8 + 1;
         let info = DeviceInfo {
             size: size_of::<DeviceInfo>() as u32,
@@ -460,6 +460,18 @@ impl Device {
     fn hub(&self) -> &'static Hub {
         // SAFETY: set by `Hub::new`; hubs are never freed.
         unsafe { &*self.hub }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn device_id_fits_in_device_info() {
+        let device = Device::new(PAD);
+        assert_eq!(&device.info.id[..5], b"artix");
+        assert_eq!(device.info.root_id, device.info.id);
     }
 }
 

@@ -30,8 +30,7 @@ const REPEAT_EVERY: Duration = Duration::from_millis(90);
 
 const COLUMNS: u16 = 76;
 
-/// GIMZZY: shown at the foot of the F10 menu. Bump with each release.
-const GIMZZY_VERSION: &str = "GIMZZY v2.0.0";
+const BUILD_LABEL: &str = concat!("ARTIX | BUILD v", env!("CARGO_PKG_VERSION"));
 /// Options shown at once; the list scrolls past them.
 const VISIBLE: usize = 14;
 const LABEL_AT: u16 = 2;
@@ -278,8 +277,8 @@ fn show(s: &State) {
     let at = s.menu.cursor[page].min(list.len().saturating_sub(1));
     let top = s.menu.top[page];
     let mut rows = Vec::new();
-    let mut title = vec![span(1, "Settings", Tone::Heading)];
-    let mut column = 46;
+    let mut title = vec![span(1, "ARTIX | SETTINGS", Tone::Heading)];
+    let mut column = 47;
     for (i, name) in ["Picture", "Untested"].iter().enumerate() {
         let tone = if i == page { Tone::Value } else { Tone::Dim };
         let text = if i == page {
@@ -398,8 +397,7 @@ fn show(s: &State) {
         "Up/Down move   Left/Right page   A/Enter change   B/Esc close   F10 hide"
     };
     rows.push(row(Band::Plain, vec![span(1, hints, Tone::Dim)]));
-    // GIMZZY: the build's version, so players can quote it (GPL-3.0 notices stay in COPYRIGHT-GIMZZY.txt).
-    rows.push(row(Band::Plain, vec![span(1, GIMZZY_VERSION, Tone::Dim)]));
+    rows.push(row(Band::Plain, vec![span(1, BUILD_LABEL, Tone::Dim)]));
     overlay::show(Panel {
         columns: COLUMNS,
         rows,

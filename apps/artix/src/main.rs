@@ -178,7 +178,7 @@ fn main() -> Result<()> {
     agility::choose();
     artix_core::logging::init();
     // GIMZZY: author notice (GPL-3.0 section 7(b), COPYRIGHT-GIMZZY.txt).
-    tracing::info!("start: GIMZZY build");
+    tracing::info!("start: ARTIX build v{}", env!("CARGO_PKG_VERSION"));
     artix_tracy::thread_name("artix-main");
     artix_tracy::wait_for_profiler();
     let cli = Cli::parse();

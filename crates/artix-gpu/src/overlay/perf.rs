@@ -392,8 +392,11 @@ mod sampler {
             if waiting > 0 {
                 rows.push(line("compiling", format!("{making} now, {} queued", waiting.saturating_sub(making)), Tone::Fixed));
             }
-            // GIMZZY: the build, last in the panel.
-            rows.push(line("GIMZZY", "v2.0.0", Tone::Dim));
+            rows.push(line(
+                "ARTIX |",
+                concat!("BUILD v", env!("CARGO_PKG_VERSION")),
+                Tone::Dim,
+            ));
             Panel { columns: COLUMNS, rows }
         }
     }

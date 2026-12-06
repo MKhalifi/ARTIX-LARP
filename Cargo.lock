@@ -75,7 +75,7 @@ checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
 
 [[package]]
 name = "artix"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "artix-core",
@@ -94,7 +94,7 @@ dependencies = [
 
 [[package]]
 name = "artix-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "thiserror",
@@ -103,11 +103,11 @@ dependencies = [
 
 [[package]]
 name = "artix-formats"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "artix-game"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "artix-core",
  "artix-formats",
@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "artix-gpu"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "artix-formats",
@@ -138,7 +138,7 @@ dependencies = [
 
 [[package]]
 name = "artix-hle"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "artix-formats",
  "artix-game",
@@ -155,7 +155,7 @@ dependencies = [
 
 [[package]]
 name = "artix-loader"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "artix-core",
@@ -170,7 +170,7 @@ dependencies = [
 
 [[package]]
 name = "artix-pe"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "object",
  "thiserror",
@@ -178,7 +178,7 @@ dependencies = [
 
 [[package]]
 name = "artix-pipeline"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "artix-core",
@@ -189,7 +189,7 @@ dependencies = [
 
 [[package]]
 name = "artix-shader"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "artix-tracy",
  "blake3",
@@ -201,7 +201,7 @@ dependencies = [
 
 [[package]]
 name = "artix-tracy"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "tracy-client",
  "tracy-client-sys",
@@ -867,7 +867,7 @@ checksum = "d6bbff5f0aada427a1e5a6da5f1f98158182f26556f345ac9e04d36d0ebed650"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
